@@ -9,7 +9,12 @@ export async function api(path, options = {}) {
   if (token) headers.Authorization = `Bearer ${token}`;
 
   const response = await fetch(`${API_URL}${path}`, { ...options, headers });
-  const data = await response.json();
+  let data = {};
+  try {
+    data = await response.json();
+  } catch {
+    data = { message: "Server returned an invalid response" };
+  }
   if (!response.ok) {
     throw new Error(data.message || "Request failed");
   }
