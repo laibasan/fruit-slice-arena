@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
-import { api } from "../lib/api";
+import { api, DEMO_MODE } from "../lib/api";
 
 const AuthContext = createContext(null);
 
@@ -8,11 +8,14 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const token = localStorage.getItem("token");
-    if (!token) {
+    if (DEMO_MODE) {
+      // Auto-login as guest in demo mode
+      setUser({ id: "guest", username: "Guest", highScore: 0, isGuest: true });
       setLoading(false);
       return;
     }
+    const token = localStorage.getItem("token");
+    if (!token) { setLoading(false); return; }
     api("/api/users/me")
       .then((result) => setUser(result.user))
       .catch(() => localStorage.removeItem("token"))
@@ -26,7 +29,7 @@ export function AuthProvider({ children }) {
       setUser,
       logout: () => {
         localStorage.removeItem("token");
-        setUser(null);
+        setUser(DEMO_MODE ? { id: "guest", username: "Guest", highScore: 0, isGuest: true } : null);
       },
     }),
     [user, loading]
